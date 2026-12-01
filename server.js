@@ -10,6 +10,7 @@ const adminRoutes = require("./routes/adminRoutes");
 const categoryRoutes = require("./routes/categoryRoutes");
 const subcategoryRoutes = require("./routes/subcategoryRoutes");
 const contentRoutes = require("./routes/contentRoutes");
+const wallpaperRoutes = require("./routes/wallpaperRoutes");
 
 const app = express();
 
@@ -25,6 +26,7 @@ app.use("/api/admin", adminRoutes);
 app.use("/api/categories", categoryRoutes);
 app.use("/api/subcategories", subcategoryRoutes);
 app.use("/api/content", contentRoutes);
+app.use("/api/wallpapers", wallpaperRoutes);
 
 app.get("/", (req, res) => {
     res.send("Divine Bhakti Backend Running Successfully");
