@@ -13,6 +13,7 @@ const contentRoutes = require("./routes/contentRoutes");
 const wallpaperRoutes = require("./routes/wallpaperRoutes");
 const ringtoneRoutes = require("./routes/ringtoneRoutes");
 const mantraRoutes = require("./routes/mantraRoutes");
+const sliderRoutes = require("./routes/sliderRoutes");
 
 const app = express();
 
@@ -31,6 +32,7 @@ app.use("/api/content", contentRoutes);
 app.use("/api/wallpapers", wallpaperRoutes);
 app.use("/api/ringtones", ringtoneRoutes);
 app.use("/api/mantras", mantraRoutes);
+app.use("/api/sliders", sliderRoutes);
 
 app.get("/", (req, res) => {
     res.send("Divine Bhakti Backend Running Successfully");
