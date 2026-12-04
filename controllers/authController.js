@@ -1,8 +1,14 @@
+
 const User = require("../models/User");
+const Subscription = require("../models/Subscription");
+
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 
+// =====================================
 // SIGNUP
+// =====================================
+
 const signup = async (req, res) => {
     try {
         const { name, email, password } = req.body;
@@ -14,15 +20,11 @@ const signup = async (req, res) => {
             });
         }
 
-        if (password.length < 6) {
-            return res.status(400).json({
-                success: false,
-                message: "Password must be at least 6 characters"
-            });
-        }
+        const normalizedEmail = email.trim().toLowerCase();
 
+        // Check existing user
         const existingUser = await User.findOne({
-            email: email.toLowerCase().trim()
+            email: normalizedEmail
         });
 
         if (existingUser) {
@@ -32,17 +34,20 @@ const signup = async (req, res) => {
             });
         }
 
+        // Hash password
         const hashedPassword = await bcrypt.hash(password, 10);
 
+        // Create user
         const user = await User.create({
             name,
-            email,
+            email: normalizedEmail,
             password: hashedPassword
         });
 
-        res.status(201).json({
+        return res.status(201).json({
             success: true,
-            message: "Signup successful",
+            message: "Registration successful",
+
             user: {
                 id: user._id,
                 name: user.name,
@@ -51,15 +56,20 @@ const signup = async (req, res) => {
         });
 
     } catch (error) {
-        res.status(500).json({
+        console.error("Signup Error:", error);
+
+        return res.status(500).json({
             success: false,
-            message: error.message
+            message: "Signup failed"
         });
     }
 };
 
 
+// =====================================
 // LOGIN
+// =====================================
+
 const login = async (req, res) => {
     try {
         const { email, password } = req.body;
@@ -71,8 +81,11 @@ const login = async (req, res) => {
             });
         }
 
+        // Find user
+        const normalizedEmail = email.trim().toLowerCase();
+
         const user = await User.findOne({
-            email: email.toLowerCase().trim()
+            email: normalizedEmail
         });
 
         if (!user) {
@@ -82,43 +95,104 @@ const login = async (req, res) => {
             });
         }
 
-        const isMatch = await bcrypt.compare(
+        // Verify password
+        const isPasswordValid = await bcrypt.compare(
             password,
             user.password
         );
 
-        if (!isMatch) {
+        if (!isPasswordValid) {
             return res.status(401).json({
                 success: false,
                 message: "Invalid email or password"
             });
         }
 
+        // Generate JWT Token
         const token = jwt.sign(
-            { id: user._id },
+            {
+                id: user._id
+            },
             process.env.JWT_SECRET,
-            { expiresIn: "7d" }
+            {
+                expiresIn: "7d"
+            }
         );
 
-        res.status(200).json({
+        // =================================
+        // CHECK USER SUBSCRIPTION
+        // =================================
+
+        const subscription = await Subscription.findOne({
+            userId: user._id
+        })
+            .populate(
+                "planId",
+                "name code amount durationDays"
+            )
+            .sort({ createdAt: -1 });
+
+        const currentDate = new Date();
+
+        const isSubscriptionActive =
+            subscription &&
+            subscription.status === "active" &&
+            subscription.endDate > currentDate;
+
+        // =================================
+        // LOGIN RESPONSE
+        // =================================
+
+        return res.status(200).json({
             success: true,
             message: "Login successful",
+
             token,
+
             user: {
                 id: user._id,
                 name: user.name,
                 email: user.email
-            }
+            },
+
+            subscription: {
+                hasSubscription: !!subscription,
+                isActive: !!isSubscriptionActive,
+
+                status: !subscription
+                    ? "not_subscribed"
+                    : isSubscriptionActive
+                        ? "active"
+                        : subscription.endDate <= currentDate
+                            ? "expired"
+                            : subscription.status,
+
+                plan: subscription?.planId || null,
+
+                startDate: subscription?.startDate || null,
+
+                endDate: subscription?.endDate || null
+            },
+
+            nextStep: isSubscriptionActive
+                ? "HOME"
+                : "PAYMENT"
         });
 
     } catch (error) {
-        res.status(500).json({
+        console.error("Login Error:", error);
+
+        return res.status(500).json({
             success: false,
-            message: error.message
+            message: "Login failed"
         });
     }
 };
 
+
+// =====================================
+// EXPORT
+// =====================================
 
 module.exports = {
     signup,
