@@ -6,7 +6,13 @@ exports.addSlider = async (req, res) => {
     try {
         const { title, description } = req.body;
 
-        if (!title || !description || !req.file) {
+        if (
+            typeof title !== "string" ||
+            !title.trim() ||
+            typeof description !== "string" ||
+            !description.trim() ||
+            !req.file
+        ) {
             return res.status(400).json({
                 success: false,
                 message: "Title, description and image are required"
@@ -29,8 +35,8 @@ exports.addSlider = async (req, res) => {
         });
 
         const slider = await Slider.create({
-            title,
-            description,
+            title: title.trim(),
+            description: description.trim(),
             image: {
                 url: result.secure_url,
                 public_id: result.public_id

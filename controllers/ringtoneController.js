@@ -43,7 +43,7 @@ exports.addRingtone = async (req, res) => {
         const audioFile = req.files?.audio?.[0];
         const imageFile = req.files?.image?.[0];
 
-        if (!title || !title.trim()) {
+        if (typeof title !== "string" || !title.trim()) {
             return res.status(400).json({
                 success: false,
                 message: "Ringtone title is required"
@@ -183,7 +183,7 @@ exports.updateRingtone = async (req, res) => {
         const oldImageId = ringtone.image.public_id;
 
         if (title !== undefined) {
-            if (!title.trim()) {
+            if (typeof title !== "string" || !title.trim()) {
                 return res.status(400).json({
                     success: false,
                     message: "Title cannot be empty"

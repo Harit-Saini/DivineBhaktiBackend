@@ -1,6 +1,7 @@
 
 const Content = require("../models/Content");
 const Subcategory = require("../models/Subcategory");
+const mongoose = require("mongoose");
 const cloudinary = require("../config/cloudinary");
 
 // Cloudinary upload
@@ -39,10 +40,15 @@ exports.createContent = async (req, res) => {
     try {
         const { subcategoryId, title, type, mantra } = req.body;
 
-        if (!subcategoryId || !title || !title.trim() || !type) {
+        if (
+            !mongoose.isValidObjectId(subcategoryId) ||
+            typeof title !== "string" ||
+            !title.trim() ||
+            !type
+        ) {
             return res.status(400).json({
                 success: false,
-                message: "Subcategory ID, title and type are required"
+                message: "Valid subcategory ID, title and type are required"
             });
         }
 
@@ -63,7 +69,10 @@ exports.createContent = async (req, res) => {
         }
 
         // Mantra validation
-        if (type === "mantra" && (!mantra || !mantra.trim())) {
+        if (
+            type === "mantra" &&
+            (typeof mantra !== "string" || !mantra.trim())
+        ) {
             return res.status(400).json({
                 success: false,
                 message: "Mantra text is required"
@@ -189,7 +198,7 @@ exports.updateContent = async (req, res) => {
         }
 
         if (title !== undefined) {
-            if (!title.trim()) {
+            if (typeof title !== "string" || !title.trim()) {
                 return res.status(400).json({
                     success: false,
                     message: "Title cannot be empty"
@@ -201,7 +210,7 @@ exports.updateContent = async (req, res) => {
 
         // Update mantra text
         if (content.type === "mantra" && mantra !== undefined) {
-            if (!mantra.trim()) {
+            if (typeof mantra !== "string" || !mantra.trim()) {
                 return res.status(400).json({
                     success: false,
                     message: "Mantra cannot be empty"

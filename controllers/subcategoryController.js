@@ -1,5 +1,6 @@
 const Subcategory = require("../models/Subcategory");
 const Category = require("../models/Category");
+const mongoose = require("mongoose");
 const cloudinary = require("../config/cloudinary");
 
 // Cloudinary image upload
@@ -36,17 +37,17 @@ exports.createSubcategory = async (req, res) => {
     try {
         const { title, categoryId } = req.body;
 
-        if (!title || !title.trim()) {
+        if (typeof title !== "string" || !title.trim()) {
             return res.status(400).json({
                 success: false,
                 message: "Subcategory title is required"
             });
         }
 
-        if (!categoryId) {
+        if (!mongoose.isValidObjectId(categoryId)) {
             return res.status(400).json({
                 success: false,
-                message: "Main category ID is required"
+                message: "Valid main category ID is required"
             });
         }
 
@@ -147,7 +148,7 @@ exports.updateSubcategory = async (req, res) => {
         }
 
         if (title !== undefined) {
-            if (!title.trim()) {
+            if (typeof title !== "string" || !title.trim()) {
                 return res.status(400).json({
                     success: false,
                     message: "Subcategory title cannot be empty"

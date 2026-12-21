@@ -3,6 +3,7 @@ const express = require("express");
 const router = express.Router();
 
 const authMiddleware = require("../middleware/authMiddleware");
+const validateObjectId = require("../middleware/validateObjectId");
 const upload = require("../middleware/upload");
 
 const {
@@ -13,7 +14,11 @@ const {
 } = require("../controllers/contentController");
 
 // Public API
-router.get("/subcategory/:subcategoryId", getContents);
+router.get(
+    "/subcategory/:subcategoryId",
+    validateObjectId("subcategoryId"),
+    getContents
+);
 
 // Admin Only APIs
 router.post(
@@ -25,6 +30,7 @@ router.post(
 
 router.put(
     "/:id",
+    validateObjectId("id"),
     authMiddleware,
     upload.single("file"),
     updateContent
@@ -32,6 +38,7 @@ router.put(
 
 router.delete(
     "/:id",
+    validateObjectId("id"),
     authMiddleware,
     deleteContent
 );

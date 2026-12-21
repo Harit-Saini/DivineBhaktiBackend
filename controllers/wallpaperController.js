@@ -28,7 +28,7 @@ exports.addWallpaper = async (req, res) => {
     try {
         const { title } = req.body;
 
-        if (!title || !title.trim()) {
+        if (typeof title !== "string" || !title.trim()) {
             return res.status(400).json({
                 success: false,
                 message: "Wallpaper title is required"
@@ -129,7 +129,7 @@ exports.updateWallpaper = async (req, res) => {
         }
 
         if (title !== undefined) {
-            if (!title.trim()) {
+            if (typeof title !== "string" || !title.trim()) {
                 return res.status(400).json({
                     success: false,
                     message: "Wallpaper title cannot be empty"

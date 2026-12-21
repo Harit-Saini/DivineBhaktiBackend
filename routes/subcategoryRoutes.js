@@ -2,6 +2,7 @@ const express = require("express");
 const router = express.Router();
 
 const authMiddleware = require("../middleware/authMiddleware");
+const validateObjectId = require("../middleware/validateObjectId");
 const upload = require("../middleware/upload");
 
 const {
@@ -12,7 +13,11 @@ const {
 } = require("../controllers/subcategoryController");
 
 // Public API
-router.get("/category/:categoryId", getSubcategories);
+router.get(
+    "/category/:categoryId",
+    validateObjectId("categoryId"),
+    getSubcategories
+);
 
 // Admin Only APIs
 router.post(
@@ -24,6 +29,7 @@ router.post(
 
 router.put(
     "/:id",
+    validateObjectId("id"),
     authMiddleware,
     upload.single("image"),
     updateSubcategory
@@ -31,6 +37,7 @@ router.put(
 
 router.delete(
     "/:id",
+    validateObjectId("id"),
     authMiddleware,
     deleteSubcategory
 );

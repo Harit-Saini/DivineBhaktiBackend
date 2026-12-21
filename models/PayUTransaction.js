@@ -1,0 +1,63 @@
+const mongoose = require("mongoose");
+
+const payUTransactionSchema = new mongoose.Schema(
+    {
+        transactionId: {
+            type: String,
+            required: true,
+            unique: true
+        },
+
+        userId: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "User",
+            required: true,
+            index: true
+        },
+
+        amount: {
+            type: Number,
+            required: true,
+            min: 0.01
+        },
+
+        productInfo: {
+            type: String,
+            required: true,
+            trim: true
+        },
+
+        email: {
+            type: String,
+            required: true,
+            lowercase: true,
+            trim: true
+        },
+
+        name: {
+            type: String,
+            required: true,
+            trim: true
+        },
+
+        status: {
+            type: String,
+            enum: ["pending", "success", "failed"],
+            default: "pending",
+            index: true
+        },
+
+        payuPaymentId: {
+            type: String,
+            default: null
+        },
+
+        lastCheckedAt: {
+            type: Date,
+            default: null
+        }
+    },
+    { timestamps: true }
+);
+
+module.exports = mongoose.model("PayUTransaction", payUTransactionSchema);

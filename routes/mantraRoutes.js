@@ -11,14 +11,15 @@ const {
 } = require("../controllers/mantraController");
 
 const authMiddleware = require("../middleware/authMiddleware");
+const validateObjectId = require("../middleware/validateObjectId");
 
 // Public APIs
 router.get("/", getAllMantras);
-router.get("/:id", getMantraById);
+router.get("/:id", validateObjectId("id"), getMantraById);
 
 // Admin protected APIs
 router.post("/", authMiddleware, addMantra);
-router.put("/:id", authMiddleware, updateMantra);
-router.delete("/:id", authMiddleware, deleteMantra);
+router.put("/:id", validateObjectId("id"), authMiddleware, updateMantra);
+router.delete("/:id", validateObjectId("id"), authMiddleware, deleteMantra);
 
 module.exports = router;

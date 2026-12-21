@@ -12,6 +12,7 @@ const {
 // Middleware
 const userAuthMiddleware = require("../middleware/userAuthMiddleware");
 
+
 // Create Razorpay Order
 router.post(
     "/create-order",
@@ -19,11 +20,13 @@ router.post(
     createOrder
 );
 
+
 // Verify Razorpay Payment
 router.post(
     "/verify",
     userAuthMiddleware,
     verifyPayment
 );
+
 
 module.exports = router;

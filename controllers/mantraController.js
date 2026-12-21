@@ -7,7 +7,12 @@ exports.addMantra = async (req, res) => {
     try {
         const { title, mantra } = req.body;
 
-        if (!title || !mantra) {
+        if (
+            typeof title !== "string" ||
+            !title.trim() ||
+            typeof mantra !== "string" ||
+            !mantra.trim()
+        ) {
             return res.status(400).json({
                 success: false,
                 message: "Mantra name and full mantra are required"
@@ -105,9 +110,26 @@ exports.updateMantra = async (req, res) => {
 
         const { title, mantra } = req.body;
 
+        if (
+            (title !== undefined &&
+                (typeof title !== "string" || !title.trim())) ||
+            (mantra !== undefined &&
+                (typeof mantra !== "string" || !mantra.trim())) ||
+            (title === undefined && mantra === undefined)
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "A non-empty title or mantra is required"
+            });
+        }
+
+        const updates = {};
+        if (title !== undefined) updates.title = title.trim();
+        if (mantra !== undefined) updates.mantra = mantra.trim();
+
         const updatedMantra = await Mantra.findByIdAndUpdate(
             id,
-            { title, mantra },
+            { $set: updates },
             { new: true, runValidators: true }
         );
 

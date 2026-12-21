@@ -8,6 +8,7 @@ const connectDB = require("./config/db");
 // Routes
 const authRoutes = require("./routes/authRoutes");
 const adminRoutes = require("./routes/adminRoutes");
+const uploadRoutes = require("./routes/uploadRoutes");
 
 const categoryRoutes = require("./routes/categoryRoutes");
 const subcategoryRoutes = require("./routes/subcategoryRoutes");
@@ -22,6 +23,7 @@ const sliderRoutes = require("./routes/sliderRoutes");
 const planRoutes = require("./routes/planRoutes");
 const paymentRoutes = require("./routes/paymentRoutes");
 const subscriptionRoutes = require("./routes/subscriptionRoutes");
+const prayerRoutes = require("./routes/prayerRoutes");
 
 const app = express();
 
@@ -35,6 +37,7 @@ connectDB();
 // Authentication Routes
 app.use("/api/auth", authRoutes);
 app.use("/api/admin", adminRoutes);
+app.use("/api", uploadRoutes);
 
 // Content Routes
 app.use("/api/categories", categoryRoutes);
@@ -49,12 +52,37 @@ app.use("/api/sliders", sliderRoutes);
 app.use("/api/plans", planRoutes);
 app.use("/api/payment", paymentRoutes);
 app.use("/api/subscription", subscriptionRoutes);
+app.use("/api/prayers", prayerRoutes);
 
 // Health Check
 app.get("/", (req, res) => {
     res.status(200).json({
         success: true,
         message: "Divine Bhakti Backend Running Successfully"
+    });
+});
+
+app.use((req, res) => {
+    res.status(404).json({
+        success: false,
+        message: "API endpoint not found"
+    });
+});
+
+app.use((error, req, res, next) => {
+    const status = Number.isInteger(error.status) &&
+        error.status >= 400 &&
+        error.status < 500
+        ? error.status
+        : 500;
+
+    if (status === 500) {
+        console.error("Unhandled API Error:", error);
+    }
+
+    return res.status(status).json({
+        success: false,
+        message: status < 500 ? error.message : "Internal server error"
     });
 });
 

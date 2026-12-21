@@ -35,7 +35,7 @@ exports.createCategory = async (req, res) => {
     try {
         const { title } = req.body;
 
-        if (!title || !title.trim()) {
+        if (typeof title !== "string" || !title.trim()) {
             return res.status(400).json({
                 success: false,
                 message: "Category title is required"
@@ -115,7 +115,14 @@ exports.updateCategory = async (req, res) => {
             });
         }
 
-        if (title && title.trim()) {
+        if (title !== undefined) {
+            if (typeof title !== "string" || !title.trim()) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Category title cannot be empty"
+                });
+            }
+
             category.title = title.trim();
         }
 

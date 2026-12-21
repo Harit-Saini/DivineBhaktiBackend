@@ -14,7 +14,10 @@ const getMySubscription = async (req, res) => {
             userId
         })
             .populate("planId")
-            .populate("paymentId", "amount currency status paymentId")
+            .populate(
+                "paymentId",
+                "amount currency status razorpayPaymentId"
+            )
             .sort({ createdAt: -1 });
 
         // Check subscription exists
@@ -95,7 +98,8 @@ const getMySubscription = async (req, res) => {
                         amount: subscription.paymentId.amount,
                         currency: subscription.paymentId.currency,
                         status: subscription.paymentId.status,
-                        paymentId: subscription.paymentId.paymentId
+                        paymentId:
+                            subscription.paymentId.razorpayPaymentId
                     }
                     : null
             }
