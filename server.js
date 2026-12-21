@@ -24,6 +24,7 @@ const planRoutes = require("./routes/planRoutes");
 const paymentRoutes = require("./routes/paymentRoutes");
 const subscriptionRoutes = require("./routes/subscriptionRoutes");
 const prayerRoutes = require("./routes/prayerRoutes");
+const bhajanRoutes = require("./routes/bhajanRoutes");
 
 const app = express();
 
@@ -53,6 +54,7 @@ app.use("/api/plans", planRoutes);
 app.use("/api/payment", paymentRoutes);
 app.use("/api/subscription", subscriptionRoutes);
 app.use("/api/prayers", prayerRoutes);
+app.use("/api/bhajans", bhajanRoutes);
 
 // Health Check
 app.get("/", (req, res) => {
